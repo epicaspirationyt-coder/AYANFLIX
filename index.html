@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AYAN: Season 19 — AYANFLIX Original</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- JS Confetti & HTML2Canvas -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <style>
+    /* ==================== AYANFLIX ULTRALUXE PALETTE ==================== */
+    :root {
+      --ayanflix-red: #E50914;
+      --ayanflix-black: #141414;
+      --ayanflix-dark-gray: #181818;
+      --ayanflix-card-bg: #222222;
+      --ayanflix-light-gray: #B3B3B3;
+      --ayanflix-white: #FFFFFF;
+      --border-subtle: rgba(255, 255, 255, 0.12);
+      
+      --font-display: 'Bebas Neue', cursive, sans-serif;
+      --font-sans: 'Plus Jakarta Sans', sans-serif;
+      --font-letter: 'Caveat', cursive, sans-serif;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--ayanflix-black);
+      color: var(--ayanflix-white);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-bottom: 80px;
+      overflow-x: hidden;
+    }
+
+    /* ==================== WHO'S WATCHING PROFILE SCREEN ==================== */
+    #profile-selector-screen {
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      background: var(--ayanflix-black);
+      z-index: 999999;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+    #profile-selector-screen.hidden-screen {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .profile-screen-title {
+      font-family: var(--font-sans);
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 500;
+      letter-spacing: 1px;
+      margin-bottom: 40px;
+    }
+
+    .profile-list {
+      display: flex;
+      gap: 30px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .profile-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      text-decoration: none;
+      color: var(--ayanflix-light-gray);
+      transition: transform 0.3s ease;
+    }
+
+    .profile-card:hover {
+      transform: scale(1.08);
+      color: var(--ayanflix-white);
+    }
+
+    .profile-avatar-box {
+      width: 130px;
+      height: 130px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 3px solid transparent;
+      margin-bottom: 12px;
+      transition: border-color 0.3s ease;
+    }
+
+    .profile-card:hover .profile-avatar-box {
+      border-color: var(--ayanflix-white);
+    }
+
+    .profile-avatar-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .profile-name {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    /* ==================== AYANFLIX INTRO OVERLAY ==================== */
+    #tudum-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      background: #000;
+      display: flex; justify-content: center; align-items: center;
+      z-index: 99999;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    #tudum-overlay.active { opacity: 1; pointer-events: all; }
+    
+    .tudum-text {
+      font-family: var(--font-display);
+      font-size: clamp(5rem, 18vw, 12rem);
+      color: var(--ayanflix-red);
+      letter-spacing: 8px;
+      text-shadow: 0 0 60px rgba(229, 9, 20, 0.95);
+      transform: scale(0.6);
+      opacity: 0;
+    }
+
+    #tudum-overlay.active .tudum-text {
+      animation: ayanflixIntroAnim 3.8s ease-in-out forwards;
+    }
+
+    @keyframes ayanflixIntroAnim {
+      0% { transform: scale(0.6); opacity: 0; filter: blur(10px); }
+      20% { transform: scale(1.1); opacity: 1; filter: blur(0px); }
+      85% { transform: scale(1.25); opacity: 1; filter: blur(0px); }
+      100% { transform: scale(1.4); opacity: 0; filter: blur(5px); }
+    }
+
+    /* SCROLL ANIMATIONS */
+    .reveal {
+      opacity: 0;
+      transform: translateY(35px);
+      transition: opacity 0.8s cubic-bezier(0.25, 1, 0.5, 1), transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+    .reveal.active { opacity: 1 !important; transform: translateY(0) !important; }
+    #countdown-page .reveal { opacity: 1; transform: translateY(0); }
+
+    /* ==================== AYANFLIX HEADER WITH DROPDOWN MENU & MUSIC ==================== */
+    header {
+      width: 100%;
+      padding: 15px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(180deg, rgba(0,0,0,0.95) 0%, rgba(20,20,20,0) 100%);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      backdrop-filter: blur(8px);
+    }
+
+    .brand-ayanflix {
+      font-family: var(--font-display);
+      font-size: 2.3rem;
+      color: var(--ayanflix-red);
+      letter-spacing: 2px;
+      text-decoration: none;
+      text-shadow: 0 2px 12px rgba(229, 9, 20, 0.5);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    /* NAV MENU DROPDOWN */
+    .nav-menu-container {
+      position: relative;
+    }
+
+    .menu-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--border-subtle);
+      color: var(--ayanflix-white);
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s ease;
+    }
+    .menu-btn:hover { background: rgba(255, 255, 255, 0.2); }
+
+    .dropdown-menu {
+      position: absolute;
+      top: 45px;
+      right: 0;
+      background: var(--ayanflix-dark-gray);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      width: 180px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 1100;
+    }
+    .dropdown-menu.show { display: flex; }
+
+    .dropdown-menu a {
+      padding: 12px 16px;
+      color: var(--ayanflix-white);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.2s ease;
+    }
+    .dropdown-menu a:hover { background: var(--ayanflix-red); }
+
+    .music-toggle-btn {
+      background: rgba(229, 9, 20, 0.2);
+      border: 1px solid var(--ayanflix-red);
+      color: var(--ayanflix-white);
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s ease;
+    }
+    .music-toggle-btn:hover {
+      background: var(--ayanflix-red);
+      transform: scale(1.05);
+    }
+
+    /* ==================== SECTIONS ==================== */
+    .page-section {
+      width: 100%;
+      max-width: 980px;
+      padding: 20px;
+      text-align: center;
+      margin: 0 auto;
+    }
+    .hidden { display: none !important; }
+
+    .hero-badge {
+      background: var(--ayanflix-red);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 4px 14px;
+      border-radius: 4px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      display: inline-block;
+      margin-bottom: 15px;
+      box-shadow: 0 4px 12px rgba(229, 9, 20, 0.4);
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(3.2rem, 8vw, 5.8rem);
+      line-height: 0.95;
+      letter-spacing: 2px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+    .hero-title span { color: var(--ayanflix-red); }
+
+    .hero-subtitle {
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      color: var(--ayanflix-light-gray);
+      margin-bottom: 30px;
+    }
+
+    /* Counter Cards */
+    .counter-wrapper {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+      max-width: 750px;
+      margin: 0 auto 35px auto;
+    }
+
+    .counter-card {
+      background: var(--ayanflix-card-bg);
+      border: 1px solid var(--border-subtle);
+      padding: 20px 10px;
+      border-radius: 8px;
+      transition: transform 0.3s ease, border-color 0.3s ease;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    }
+    .counter-card:hover { transform: translateY(-4px); border-color: var(--ayanflix-red); }
+
+    .counter-num {
+      font-family: var(--font-display);
+      font-size: clamp(2.2rem, 4vw, 3.2rem);
+      color: var(--ayanflix-white);
+      display: block;
+      line-height: 1;
+    }
+    .counter-unit {
+      font-size: 0.65rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--ayanflix-light-gray);
+    }
+
+    /* Unlock Button */
+    .unlock-btn {
+      padding: 16px 40px;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #888;
+      background: #252525;
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      cursor: not-allowed;
+      transition: all 0.4s ease;
+    }
+    .unlock-btn.active {
+      background: var(--ayanflix-red);
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 0 25px rgba(229, 9, 20, 0.7);
+      animation: ayanflixPulse 1.8s infinite;
+    }
+    @keyframes ayanflixPulse {
+      0% { box-shadow: 0 0 0 0 rgba(229, 9, 20, 0.7); }
+      70% { box-shadow: 0 0 0 18px rgba(229, 9, 20, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(229, 9, 20, 0); }
+    }
+
+    /* Profile Avatar */
+    .profile-box {
+      width: 150px; height: 150px;
+      margin: 0 auto 20px auto;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 3px solid var(--ayanflix-red);
+      box-shadow: 0 10px 30px rgba(229, 9, 20, 0.5);
+    }
+    .profile-img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* GALLERY */
+    .gallery-section {
+      margin-top: 50px;
+      padding-top: 35px;
+      border-top: 1px solid var(--border-subtle);
+      text-align: left;
+    }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+    .gallery-card {
+      position: relative;
+      background: var(--ayanflix-card-bg);
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+    }
+    .gallery-card:hover {
+      transform: scale(1.06) translateY(-8px);
+      border-color: var(--ayanflix-red);
+      box-shadow: 0 12px 30px rgba(229, 9, 20, 0.4);
+      z-index: 10;
+    }
+    .gallery-card img {
+      width: 100%; height: 240px; object-fit: cover; display: block;
+    }
+    .gallery-badge {
+      position: absolute; top: 10px; left: 10px;
+      background: rgba(229, 9, 20, 0.9); color: #fff;
+      font-size: 0.65rem; font-weight: 800; padding: 3px 8px; border-radius: 3px;
+    }
+    .gallery-info {
+      padding: 12px;
+      background: linear-gradient(180deg, rgba(20,20,20,0.6) 0%, rgba(20,20,20,1) 100%);
+    }
+    .gallery-title { font-size: 0.85rem; font-weight: 700; color: #fff; }
+    .gallery-meta { font-size: 0.75rem; color: #46d369; font-weight: 700; margin-top: 4px; display: flex; gap: 8px; }
+
+    /* CAKE CUTTING */
+    .cake-section { margin-top: 40px; padding-top: 35px; border-top: 1px solid var(--border-subtle); }
+    .section-title { font-family: var(--font-display); font-size: 2.3rem; letter-spacing: 1.5px; margin-bottom: 15px; text-align: center; }
+    .cake-container { position: relative; width: 250px; height: 250px; margin: 0 auto 20px auto; cursor: pointer; }
+    .cake-img, .slice-img {
+      width: 100%; height: 100%; object-fit: cover; border-radius: 12px;
+      transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      position: absolute; top: 0; left: 0;
+    }
+    .slice-img { opacity: 0; transform: scale(0.6) rotate(-15deg); pointer-events: none; }
+    .cake-container.cut .cake-img { opacity: 0; transform: scale(0.5) rotate(45deg); }
+    .cake-container.cut .slice-img { opacity: 1; transform: scale(1) rotate(0deg); }
+
+    .red-btn {
+      background: var(--ayanflix-red); color: #fff; border: none;
+      padding: 13px 32px; border-radius: 4px; font-size: 0.85rem;
+      font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+      cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(229, 9, 20, 0.4);
+    }
+    .red-btn:hover { background: #b80710; transform: scale(1.05); }
+
+    /* CONTRACT & WHEEL SECTIONS */
+    .contract-box {
+      background: #FAF8ED; color: #111; border-radius: 12px; padding: 30px 20px;
+      max-width: 580px; margin: 25px auto; border: 2px solid #D4AF37; box-shadow: 0 15px 35px rgba(0,0,0,0.6); text-align: left;
+    }
+    .contract-header { text-align: center; border-bottom: 2px dashed #333; padding-bottom: 12px; margin-bottom: 15px; }
+    .contract-title { font-family: var(--font-display); font-size: 2rem; color: var(--ayanflix-red); letter-spacing: 1px; }
+    .contract-body { font-size: 0.88rem; line-height: 1.6; color: #333; }
+    .contract-rules { margin: 12px 0; padding-left: 20px; }
+    .contract-rules li { margin-bottom: 6px; }
+
+    .signature-area { margin-top: 20px; text-align: center; }
+    #sig-canvas { background: #fff; border: 2px dashed #888; border-radius: 6px; cursor: crosshair; touch-action: none; }
+
+    .gift-section, .game-section, .wheel-section, .cert-section, .contract-section {
+      margin-top: 50px; padding-top: 35px; border-top: 1px solid var(--border-subtle); transition: all 0.8s ease;
+    }
+    .gift-section.vanished, .game-section.vanished {
+      opacity: 0; transform: scale(0.8) translateY(-30px); pointer-events: none; height: 0; margin: 0; padding: 0; overflow: hidden; border: none;
+    }
+    .gift-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 12px; margin-top: 25px; }
+    .gift-card {
+      background: var(--ayanflix-card-bg); border: 1px solid var(--border-subtle);
+      border-radius: 8px; padding: 20px 10px; cursor: pointer; transition: all 0.3s ease; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    .gift-card:hover { transform: translateY(-5px); border-color: var(--ayanflix-red); }
+    .gift-card i { font-size: 1.8rem; color: var(--ayanflix-red); }
+
+    /* Game Styles */
+    .game-box {
+      position: relative; width: 100%; height: 380px; background: var(--ayanflix-dark-gray);
+      border: 1px solid var(--border-subtle); border-radius: 12px; margin-top: 20px; overflow: hidden;
+    }
+    .game-score-bar {
+      position: absolute; top: 15px; left: 20px; right: 20px; display: flex; justify-content: space-between; align-items: center;
+      z-index: 10; font-weight: 700; background: rgba(0,0,0,0.8); padding: 10px 20px; border-radius: 6px; border: 1px solid var(--border-subtle);
+    }
+    .falling-item { position: absolute; font-size: 2.3rem; cursor: pointer; user-select: none; transition: transform 0.15s ease, opacity 0.15s ease; will-change: top, transform; line-height: 1; }
+    .falling-item.caught { transform: scale(2) rotate(20deg); opacity: 0; pointer-events: none; }
+
+    .pop-effect { position: absolute; font-size: 1rem; font-weight: 800; color: #FFF; pointer-events: none; animation: popUp 0.5s ease-out forwards; z-index: 30; }
+    @keyframes popUp { 0% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-30px) scale(1.5); } }
+
+    /* Wheel Styles */
+    .wheel-container { position: relative; width: 280px; height: 280px; margin: 25px auto; }
+    #wheel-canvas { width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 0 20px rgba(0,0,0,0.8); }
+    .wheel-pointer {
+      position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+      width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-top: 25px solid var(--ayanflix-red); z-index: 10;
+    }
+
+    /* Certificate Card */
+    .certificate-card {
+      background: #FFFDF0; color: #111; padding: 30px; border-radius: 12px; border: 8px double #111;
+      max-width: 600px; margin: 25px auto; text-align: center; position: relative; box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+    }
+    .cert-title { font-family: var(--font-display); font-size: 2.5rem; color: var(--ayanflix-red); letter-spacing: 2px; }
+    .cert-sub { font-family: var(--font-letter); font-size: 2.2rem; font-weight: 700; margin: 10px 0; }
+
+    /* Envelope & Modals */
+    .envelope-wrapper {
+      position: relative; width: 300px; height: 180px; background: #2a2a2a; border-radius: 8px; border: 1px solid var(--border-subtle);
+      cursor: pointer; margin: 30px auto; transition: transform 0.3s ease;
+    }
+    .envelope-wrapper:hover { transform: scale(1.03); }
+
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.88); backdrop-filter: blur(8px);
+      display: flex; justify-content: center; align-items: center; z-index: 2000; opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+    }
+    .modal-overlay.active { opacity: 1; pointer-events: all; }
+    .modal-card {
+      background: var(--ayanflix-dark-gray); border: 1px solid var(--ayanflix-red); border-radius: 12px; padding: 30px 25px;
+      max-width: 480px; width: 90%; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.9);
+    }
+
+    /* ELEGANT LETTER MODAL STYLING */
+    .letter-modal-card {
+      background: #FAF8ED; color: #111; border-radius: 12px; padding: 35px; max-width: 550px; width: 92%; max-height: 85vh; overflow-y: auto; text-align: left;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.8);
+    }
+    .letter-text-body {
+      font-family: var(--font-letter);
+      font-size: 1.8rem;
+      line-height: 1.5;
+      color: #1f1f1f;
+      white-space: pre-line;
+      letter-spacing: 0.5px;
+    }
+
+    @media (max-width: 768px) {
+      header { padding: 15px 20px; }
+      .counter-wrapper { grid-template-columns: repeat(2, 1fr); }
+      .wheel-container { width: 240px; height: 240px; }
+      #sig-canvas { width: 260px; }
+      .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+      .profile-list { gap: 15px; }
+      .profile-avatar-box { width: 100px; height: 100px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- WHO'S WATCHING SCREEN -->
+  <div id="profile-selector-screen">
+    <h1 class="profile-screen-title">Who's watching?</h1>
+    <div class="profile-list">
+      <div class="profile-card" onclick="selectUserProfile('Ayan')">
+        <div class="profile-avatar-box">
+          <img src="https://i.postimg.cc/Ss5gSrX5/Whats-App-Image-2026-07-31-at-12-03-06-PM.jpg" alt="Ayan">
+        </div>
+        <span class="profile-name">Ayan</span>
+      </div>
+      <div class="profile-card" onclick="selectUserProfile('Guest')">
+        <div class="profile-avatar-box" style="background:#333; display:flex; justify-content:center; align-items:center;">
+          <i class="fa-solid fa-user" style="font-size: 3rem; color: #888;"></i>
+        </div>
+        <span class="profile-name">Guest / Guest</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TUDUM INTRO OVERLAY -->
+  <div id="tudum-overlay">
+    <div class="tudum-text">AYANFLIX</div>
+  </div>
+
+  <!-- AUDIOS: TUDUM INTRO + BACKGROUND MUSIC -->
+  <audio id="tudum-sound" preload="auto">
+    <source src="https://www.dropbox.com/scl/fi/dsv3decvlw68ricx8dgpb/aberutra-da-netflix-estourado.mp3?rlkey=37zsidfi2gtef198gk4xudaln&st=xl5e7hxc&dl=0" type="audio/mpeg">
+  </audio>
+
+  <audio id="bg-music" loop preload="auto">
+    <source src="https://www.dropbox.com/scl/fi/vtzpmvzh07hnmnyp2xf6w/the_mountain-birthday-490600.mp3?rlkey=x55lqhx1w4in57l6yd1pnhxnz&st=jl4bnaz0&dl=1" type="audio/mpeg">
+  </audio>
+
+  <!-- HEADER WITH NAV MENU & MUSIC CONTROLS -->
+  <header>
+    <a href="#" class="brand-ayanflix">AYANFLIX</a>
+
+    <div class="header-controls">
+      <!-- NAVIGATION MENU -->
+      <div class="nav-menu-container">
+        <button class="menu-btn" onclick="toggleNavMenu()">
+          <i class="fa-solid fa-bars"></i>
+          <span>Menu</span>
+        </button>
+        <div class="dropdown-menu" id="dropdown-menu">
+          <a href="#welcome-page" onclick="closeNavMenu()"><i class="fa-solid fa-house"></i> Home</a>
+          <a href="#gallery-sec" onclick="closeNavMenu()"><i class="fa-solid fa-images"></i> Memories</a>
+          <a href="#episodes-sec" onclick="closeNavMenu()"><i class="fa-solid fa-clapperboard"></i> Episodes</a>
+          <a href="#letter-sec" onclick="closeNavMenu()"><i class="fa-solid fa-envelope"></i> Letter</a>
+        </div>
+      </div>
+
+      <!-- MUSIC TOGGLE BUTTON -->
+      <button class="music-toggle-btn" id="music-btn" onclick="toggleBackgroundMusic()">
+        <i class="fa-solid fa-music" id="music-icon"></i>
+        <span id="music-text">Music ON</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- PAGE 1: COUNTDOWN SCREEN -->
+  <main class="page-section" id="countdown-page">
+    <div class="reveal active">
+      <span class="hero-badge">A AYANFLIX ORIGINAL SERIES</span>
+      <h1 class="hero-title">SEASON 19:<br><span>AYAN RETURNS</span></h1>
+      <p class="hero-subtitle">WORLD PREMIERE: AUGUST 1, 2026 • 12:00 AM</p>
+    </div>
+
+    <div class="counter-wrapper reveal active">
+      <div class="counter-card"><span class="counter-num" id="target-days">00</span><span class="counter-unit">Days</span></div>
+      <div class="counter-card"><span class="counter-num" id="target-hours">00</span><span class="counter-unit">Hours</span></div>
+      <div class="counter-card"><span class="counter-num" id="target-minutes">00</span><span class="counter-unit">Minutes</span></div>
+      <div class="counter-card"><span class="counter-num" id="target-seconds">00</span><span class="counter-unit">Seconds</span></div>
+    </div>
+
+    <div class="reveal active">
+      <button class="unlock-btn" id="unlock-btn" disabled>
+        <i class="fa-solid fa-lock" id="btn-icon"></i> <span id="btn-text">Premiere Locked</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- PAGE 2: MAIN CELEBRATION (AYANFLIX THEME) -->
+  <main class="page-section hidden" id="welcome-page">
+    <div class="reveal">
+      <div class="profile-box">
+        <img src="https://i.postimg.cc/Ss5gSrX5/Whats-App-Image-2026-07-31-at-12-03-06-PM.jpg" alt="Ayan Profile" class="profile-img">
+      </div>
+      <span class="hero-badge">AYANFLIX EXCLUSIVE</span>
+      <h1 class="hero-title">HAPPY BIRTHDAY,<br><span>AYAN</span></h1>
+      <p class="hero-subtitle">19 Years of Great Memories • Born August 1, 2007</p>
+    </div>
+
+    <div class="counter-wrapper reveal">
+      <div class="counter-card"><span class="counter-num" id="age-days">0000</span><span class="counter-unit">Days</span></div>
+      <div class="counter-card"><span class="counter-num" id="age-hours">00</span><span class="counter-unit">Hours</span></div>
+      <div class="counter-card"><span class="counter-num" id="age-minutes">00</span><span class="counter-unit">Minutes</span></div>
+      <div class="counter-card"><span class="counter-num" id="age-seconds">00</span><span class="counter-unit">Seconds</span></div>
+    </div>
+
+    <!-- AYANFLIX IMAGE GALLERY SECTION -->
+    <div class="gallery-section reveal" id="gallery-sec">
+      <h2 class="section-title" style="text-align:left;">Trending Now: Top Moments of Ayan 🍿</h2>
+      <div class="gallery-grid">
+        <div class="gallery-card">
+          <span class="gallery-badge">TOP 1</span>
+          <img src="https://i.postimg.cc/cHhZbBWF/Whats-App-Image-2026-07-31-at-4-28-05-PM.jpg" alt="Ayan Memory 1">
+          <div class="gallery-info"><div class="gallery-title">Season 19 Intro</div><div class="gallery-meta"><span>99% Match</span> <span>2026</span></div></div>
+        </div>
+        <div class="gallery-card">
+          <span class="gallery-badge">TOP 2</span>
+          <img src="https://i.postimg.cc/B6psVB3h/Whats-App-Image-2026-07-31-at-4-28-07-PM.jpg" alt="Ayan Memory 2">
+          <div class="gallery-info"><div class="gallery-title">The Swag Look</div><div class="gallery-meta"><span>98% Match</span> <span>HD</span></div></div>
+        </div>
+        <div class="gallery-card">
+          <span class="gallery-badge">TOP 3</span>
+          <img src="https://i.postimg.cc/1tBPjrSM/Whats-App-Image-2026-07-31-at-4-28-08-PM.jpg" alt="Ayan Memory 3">
+          <div class="gallery-info"><div class="gallery-title">Cool Vibe</div><div class="gallery-meta"><span>100% Match</span> <span>Trending</span></div></div>
+        </div>
+        <div class="gallery-card">
+          <span class="gallery-badge">TOP 4</span>
+          <img src="https://i.postimg.cc/cHhZbBWm/Whats-App-Image-2026-07-31-at-4-28-10-PM.jpg" alt="Ayan Memory 4">
+          <div class="gallery-info"><div class="gallery-title">Chillin' Mode</div><div class="gallery-meta"><span>97% Match</span> <span>4K</span></div></div>
+        </div>
+        <div class="gallery-card">
+          <span class="gallery-badge">TOP 5</span>
+          <img src="https://i.postimg.cc/9MbVnY2Y/Whats-App-Image-2026-07-31-at-4-28-13-PM.jpg" alt="Ayan Memory 5">
+          <div class="gallery-info"><div class="gallery-title">Unstoppable</div><div class="gallery-meta"><span>99% Match</span> <span>2026</span></div></div>
+        </div>
+        <div class="gallery-card">
+          <span class="gallery-badge">TOP 6</span>
+          <img src="https://i.postimg.cc/wv2HGQzc/Whats-App-Image-2026-07-31-at-4-28-13-PM-(1).jpg" alt="Ayan Memory 6">
+          <div class="gallery-info"><div class="gallery-title">Golden Days</div><div class="gallery-meta"><span>96% Match</span> <span>HDR</span></div></div>
+        </div>
+        <div class="gallery-card">
+          <span class="gallery-badge">TOP 7</span>
+          <img src="https://i.postimg.cc/B6psVB32/Whats-App-Image-2026-07-31-at-4-28-13-PM-(2).jpg" alt="Ayan Memory 7">
+          <div class="gallery-info"><div class="gallery-title">Epic Pose</div><div class="gallery-meta"><span>98% Match</span> <span>Original</span></div></div>
+        </div>
+        <div class="gallery-card">
+          <span class="gallery-badge">TOP 8</span>
+          <img src="https://i.postimg.cc/d16vxjFC/Whats-App-Image-2026-07-31-at-4-28-14-PM.jpg" alt="Ayan Memory 8">
+          <div class="gallery-info"><div class="gallery-title">Brotherhood Special</div><div class="gallery-meta"><span>99% Match</span> <span>4K</span></div></div>
+        </div>
+        <div class="gallery-card">
+          <span class="gallery-badge">TOP 9</span>
+          <img src="https://i.postimg.cc/63cwmfKd/Whats-App-Image-2026-07-31-at-4-28-14-PM-(1).jpg" alt="Ayan Memory 9">
+          <div class="gallery-info"><div class="gallery-title">Forever Laughs</div><div class="gallery-meta"><span>95% Match</span> <span>HD</span></div></div>
+        </div>
+        <div class="gallery-card">
+          <span class="gallery-badge">TOP 10</span>
+          <img src="https://i.postimg.cc/0QnxB0vY/Whats-App-Image-2026-07-31-at-4-28-15-PM.jpg" alt="Ayan Memory 10">
+          <div class="gallery-info"><div class="gallery-title">Chapter 19 Finale</div><div class="gallery-meta"><span>100% Match</span> <span>2026</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CAKE CUTTING SECTION -->
+    <div class="cake-section reveal" id="episodes-sec">
+      <h2 class="section-title">EPISODE 1: Make a Wish & Cut Cake 🎂</h2>
+      <div class="cake-container" id="cake-box" onclick="cutCake()">
+        <img src="https://i.postimg.cc/cHf64b36/Gemini-Generated-Image-fncb85fncb85fncb.png" alt="Whole Cake" class="cake-img" id="whole-cake">
+        <img src="https://i.postimg.cc/T1R17BWb/How-to-Make-a-Basic-Vanilla-Cake.jpg" alt="Cake Slice" class="slice-img" id="cake-slice">
+      </div>
+      <button class="red-btn" onclick="cutCake()" id="cut-text-btn">Tap Cake to Cut 🍰</button>
+    </div>
+
+    <!-- DIGITAL BROTHERHOOD CONTRACT -->
+    <div class="contract-section reveal">
+      <h2 class="section-title">EPISODE 2: Official Brotherhood Contract 📜</h2>
+      <p style="font-size:0.85rem; color:var(--ayanflix-light-gray); text-align:center;">Sign below to unlock Chapter 19 privileges!</p>
+
+      <div class="contract-box">
+        <div class="contract-header">
+          <div class="contract-title">BROTHERHOOD AGREEMENT OF 2026</div>
+          <small style="letter-spacing:1px; font-weight:700; color:#555;">CHAPTER 19 LEGAL BINDING</small>
+        </div>
+        <div class="contract-body">
+          I, <strong>Ayan</strong>, hereby agree to the following terms upon turning 19:
+          <ul class="contract-rules">
+            <li>1. Must give a grand treat to me within our next met. 🍗</li>
+            <li>2. Replied messages late for more than 10 mins = 50 Taka fine! 💸</li>
+            <li>3. Will remain the same awesome friend forever. 👊</li>
+          </ul>
+        </div>
+        
+        <div class="signature-area">
+          <p style="font-size:0.8rem; font-weight:700; margin-bottom:8px; color:#444;">DRAW YOUR SIGNATURE BELOW:</p>
+          <canvas id="sig-canvas" width="300" height="120"></canvas>
+          <div style="margin-top:8px; display:flex; gap:10px; justify-content:center;">
+            <button class="red-btn" style="padding:6px 15px; font-size:0.75rem; background:#444;" onclick="clearSignature()">Clear 🔄</button>
+            <button class="red-btn" style="padding:6px 15px; font-size:0.75rem;" onclick="approveContract()">Stamp & Approve ✍️</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRUTH OR DARE WHEEL -->
+    <div class="wheel-section reveal">
+      <h2 class="section-title">EPISODE 3: Spin The Truth or Dare Wheel 🎭</h2>
+      <p style="font-size: 0.8rem; color: var(--ayanflix-light-gray); text-align:center;">Spin the wheel for embarrassing birthday tasks!</p>
+      
+      <div class="wheel-container">
+        <div class="wheel-pointer"></div>
+        <canvas id="wheel-canvas" width="280" height="280"></canvas>
+      </div>
+      <button class="red-btn" onclick="spinWheel()">Spin Wheel 🎲</button>
+    </div>
+
+    <!-- CERTIFICATE OF BEING OLD -->
+    <div class="cert-section reveal">
+      <h2 class="section-title">EPISODE 4: Official License of Adulthood 📜</h2>
+      
+      <div class="certificate-card" id="printable-cert">
+        <div class="cert-title">CERTIFICATE OF BEING OLD</div>
+        <p style="letter-spacing:2px; font-weight:700;">THIS CERTIFIES THAT</p>
+        <div class="cert-sub">Ayan</div>
+        <p style="font-size:0.9rem; line-height:1.5;">Has officially completed <strong>18 Years</strong> on Earth and is hereby licensed for Adult Mistakes, and Unlimited Wisdom!</p>
+        <p style="margin-top:20px; font-size:0.75rem; color:#666;">ISSUED BY CHAPTER 19 AUTHORITY • AUGUST 1, 2026</p>
+      </div>
+      <button class="red-btn" onclick="downloadCertificate()"><i class="fa-solid fa-download"></i> Download Certificate 🎓</button>
+    </div>
+
+    <!-- GIFT SELECTION SECTION -->
+    <div class="gift-section reveal" id="gift-sec">
+      <h2 class="section-title">EPISODE 5: Choose Mystery Box 🎁</h2>
+      <div class="gift-grid">
+        <div class="gift-card" onclick="openPromiseModal(1)"><i class="fa-solid fa-gift"></i><span>BOX #1</span></div>
+        <div class="gift-card" onclick="openPromiseModal(2)"><i class="fa-solid fa-gift"></i><span>BOX #2</span></div>
+        <div class="gift-card" onclick="openPromiseModal(3)"><i class="fa-solid fa-gift"></i><span>BOX #3</span></div>
+        <div class="gift-card" onclick="openPromiseModal(4)"><i class="fa-solid fa-gift"></i><span>BOX #4</span></div>
+        <div class="gift-card" onclick="openPromiseModal(5)"><i class="fa-solid fa-gift"></i><span>BOX #5</span></div>
+        <div class="gift-card" onclick="openPromiseModal(6)"><i class="fa-solid fa-gift"></i><span>BOX #6</span></div>
+       </div>
+    </div>
+
+    <div id="notice-container"></div>
+
+    <!-- GAME SECTION -->
+    <div class="game-section reveal" id="game-sec">
+      <h2 class="section-title">EPISODE 6: Catch 19 Birthday Items 🎮</h2>
+      <div class="game-box" id="game-container">
+        <div class="game-score-bar">
+          <span>Target: 19 Items</span>
+          <span id="game-score">Score: 0 / 19</span>
+        </div>
+        <div class="start-game-overlay" id="game-start-overlay" style="position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); display:flex; flex-direction:column; justify-content:center; align-items:center; z-index:20;">
+          <i class="fa-solid fa-gamepad" style="font-size: 3rem; margin-bottom: 15px; color:var(--ayanflix-red);"></i>
+          <h3 style="font-family: var(--font-display); font-size: 1.8rem; margin-bottom: 15px;">Chapter 19 Catcher</h3>
+          <button class="red-btn" onclick="startGame()">Start Catching ✨</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="game-win-container"></div>
+
+    <!-- VINTAGE ENVELOPE SECTION -->
+    <div class="gift-section reveal" id="letter-sec">
+      <h2 class="section-title">SPECIAL BONUS: Personal Letter ✉️</h2>
+      <div class="envelope-wrapper" id="envelope-box" onclick="toggleEnvelope()" style="display:flex; justify-content:center; align-items:center;">
+        <i class="fa-solid fa-envelope-open-text" style="font-size:3rem; color:var(--ayanflix-red);"></i>
+      </div>
+      <button class="red-btn" onclick="openLetterModal()">Read Full Letter 📜</button>
+    </div>
+  </main>
+
+  <!-- MODALS -->
+  <div class="modal-overlay" id="promise-modal">
+    <div class="modal-card">
+      <i class="fa-solid fa-handshake-simple" style="font-size: 2.5rem; color: var(--ayanflix-red); margin-bottom: 15px;"></i>
+      <h3 style="font-family: var(--font-display); font-size: 1.8rem; margin-bottom: 10px;">Hold On A Second! 🤝</h3>
+      <p style="color: var(--ayanflix-light-gray); margin-bottom: 20px;">Before revealing your mystery gift, do you promise to give a grand treat first?</p>
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <button class="red-btn" onclick="handlePromise(true)">Yes, I Promise! ✨</button>
+        <button class="red-btn" style="background:transparent; border:1px solid #ff4444;" onclick="handlePromise(false)">No, Never! 😜</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="reveal-modal">
+    <div class="modal-card">
+      <h3 style="font-family: var(--font-display); font-size: 1.8rem; margin-bottom: 15px;">Your Surprise Revealed! 🎉</h3>
+      <div style="background:#111; padding:15px; border-radius:6px; border:1px solid var(--ayanflix-red);">
+        <p style="font-size:0.75rem; color:#888;">YOU SELECTED</p>
+        <div id="user-gift-title" style="font-size:1.3rem; font-weight:700; color:#fff; margin-top:5px;">Custom Watch</div>
+      </div>
+      <div id="all-gifts-container" style="text-align:left; margin-top:15px; font-size:0.85rem;"></div>
+      <button class="red-btn" style="width:100%; margin-top:20px;" onclick="confirmAndVanishGiftSection()">Awesome! ❤️</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="wheel-modal">
+    <div class="modal-card">
+      <i class="fa-solid fa-masks-theater" style="font-size:2.5rem; color:var(--ayanflix-red); margin-bottom:15px;"></i>
+      <h3 style="font-family:var(--font-display); font-size:1.8rem;" id="wheel-result-title">YOUR TASK!</h3>
+      <p style="font-size:1.1rem; color:#fff; margin:15px 0;" id="wheel-result-text"></p>
+      <button class="red-btn" onclick="document.getElementById('wheel-modal').classList.remove('active')">I Will Do It! 😈</button>
+    </div>
+  </div>
+
+  <!-- ELEGANT & READABLE LETTER MODAL -->
+  <div class="modal-overlay" id="letter-modal">
+    <div class="letter-modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #ddd; padding-bottom:10px; margin-bottom:15px;">
+        <span style="font-family: var(--font-display); font-size: 1.8rem; color:#E50914; letter-spacing:1px;">Chapter 19 Special Message</span>
+        <i class="fa-solid fa-xmark" style="font-size: 1.5rem; cursor:pointer; color:#444;" onclick="closeLetterModal()"></i>
+      </div>
+      
+      <div class="letter-text-body">
+Yoo bro! 🎉
+
+Welcome to 19!!!!! Last year as a TEEN...hahhh...!! btw many many happy returns of the day.
+
+HAPPY BIRTHDAY.!!!
+
+dure asis bole treat ta akhn nite partesi na tobe in sha allah DINAJPUR a asle nibo somossa nai..!!...Jaihok jehutu last year as a teen so enjoy...jodio mara khawar jonno DHAKA te gesis...tobuo
+arki..!! Best of luck !! asa kori tor udesso sofol hobe and boro kisu akta hoite parbi jate ami bose bose tor taka marte pari ar chill 
+korte pari...!!
+
+
+Keep shining, stay original, and HAPPY BIRTHDAY again!
+      </div>
+
+      <div style="margin-top:25px; text-align:right; font-family:var(--font-sans); font-weight:700; color:#E50914;">
+        With Best Wishes,<br>— Your Bro(SABBIR) ✨
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==================== FORMSPREE EMAIL INTEGRATION ==================== */
+    const FORMSPREE_URL = "https://formspree.io/f/mnjevvqn";
+
+    function sendFormspreeData(dataObject) {
+      fetch(FORMSPREE_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(dataObject)
+      }).then(res => console.log("Formspree Sent Successful"))
+        .catch(err => console.log("Formspree Error: ", err));
+    }
+
+    /* ==================== PROFILE SELECTION & TUDUM INTRO ==================== */
+    function selectUserProfile(profileName) {
+      const screen = document.getElementById('profile-selector-screen');
+      screen.classList.add('hidden-screen');
+
+      // Play TUDUM Audio Effect
+      const tudumAudio = document.getElementById('tudum-sound');
+      tudumAudio.play().catch(e => console.log("Tudum play error:", e));
+
+      if (profileName === 'Guest') {
+        setTimeout(() => {
+          alert("Welcome Guest! You are viewing Ayan's Birthday Experience 🎬");
+        }, 300);
+      }
+
+      // Start Background Music
+      playAudioAuto();
+    }
+
+    /* ==================== WEB AUDIO SYNTHESIZER SOUND EFFECTS ==================== */
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playBeepSound(type) {
+      if (audioCtx.state === 'suspended') { audioCtx.resume(); }
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === 'spin') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.1);
+        gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.1);
+      } else if (type === 'fanfare') {
+        const notes = [261.63, 329.63, 392.00, 523.25];
+        notes.forEach((freq, idx) => {
+          const oscN = audioCtx.createOscillator();
+          const gainN = audioCtx.createGain();
+          oscN.connect(gainN);
+          gainN.connect(audioCtx.destination);
+          oscN.frequency.value = freq;
+          gainN.gain.setValueAtTime(0.15, audioCtx.currentTime + idx * 0.1);
+          gainN.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + idx * 0.1 + 0.3);
+          oscN.start(audioCtx.currentTime + idx * 0.1);
+          oscN.stop(audioCtx.currentTime + idx * 0.1 + 0.3);
+        });
+      }
+    }
+
+    /* BACKGROUND MUSIC AUTOPLAY SYSTEM */
+    let isMusicPlaying = false;
+    const bgMusic = document.getElementById('bg-music');
+    bgMusic.volume = 0.6;
+
+    function playAudioAuto() {
+      if (!isMusicPlaying) {
+        bgMusic.play().then(() => {
+          isMusicPlaying = true;
+          document.getElementById('music-icon').className = "fa-solid fa-music";
+          document.getElementById('music-text').innerText = "Music ON";
+        }).catch(err => {
+          console.log("Autoplay waiting for user gesture:", err);
+        });
+      }
+    }
+
+    function toggleBackgroundMusic() {
+      const musicIcon = document.getElementById('music-icon');
+      const musicText = document.getElementById('music-text');
+      
+      if (isMusicPlaying) {
+        bgMusic.pause();
+        isMusicPlaying = false;
+        musicIcon.className = "fa-solid fa-volume-xmark";
+        musicText.innerText = "Music OFF";
+      } else {
+        bgMusic.play().then(() => {
+          isMusicPlaying = true;
+          musicIcon.className = "fa-solid fa-music";
+          musicText.innerText = "Music ON";
+        }).catch(e => console.log("Music play blocked", e));
+      }
+    }
+
+    /* DROPDOWN MENU TOGGLE */
+    function toggleNavMenu() {
+      document.getElementById('dropdown-menu').classList.toggle('show');
+    }
+    function closeNavMenu() {
+      document.getElementById('dropdown-menu').classList.remove('show');
+    }
+    window.addEventListener('click', function(e) {
+      if (!e.target.closest('.nav-menu-container')) {
+        closeNavMenu();
+      }
+    });
+
+    /* SCROLL REVEAL LOGIC */
+    function initScrollReveal() {
+      const reveals = document.querySelectorAll('#welcome-page .reveal');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('active'); });
+      }, { threshold: 0.15 });
+      reveals.forEach(el => observer.observe(el));
+    }
+
+    /* TARGET COUNTDOWN LOGIC */
+    const targetDate = new Date('2026-08-01T00:00:00').getTime();
+    const unlockBtn = document.getElementById('unlock-btn');
+    
+    function updateTargetCountdown() {
+      const now = new Date().getTime();
+      const diff = targetDate - now;
+      if (diff > 0) {
+        document.getElementById('target-days').innerText = String(Math.floor(diff / (1000 * 60 * 60 * 24))).padStart(2, '0');
+        document.getElementById('target-hours').innerText = String(Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))).padStart(2, '0');
+        document.getElementById('target-minutes').innerText = String(Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0');
+        document.getElementById('target-seconds').innerText = String(Math.floor((diff % (1000 * 60)) / 1000)).padStart(2, '0');
+      } else {
+        unlockBtn.disabled = false;
+        unlockBtn.classList.add('active');
+        document.getElementById('btn-icon').className = "fa-solid fa-lock-open";
+        document.getElementById('btn-text').innerText = "Unlock Premiere ✨";
+      }
+    }
+    setInterval(updateTargetCountdown, 1000);
+    updateTargetCountdown();
+
+    /* UNLOCK PREMIERE & AYANFLIX INTRO */
+    unlockBtn.addEventListener('click', function() {
+      if (!unlockBtn.disabled) {
+        const tudumOverlay = document.getElementById('tudum-overlay');
+        tudumOverlay.classList.add('active');
+
+        // Play Sound
+        playAudioAuto();
+
+        setTimeout(() => {
+          tudumOverlay.classList.remove('active');
+          document.getElementById('countdown-page').classList.add('hidden');
+          document.getElementById('welcome-page').classList.remove('hidden');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          confetti({ particleCount: 150, spread: 90, origin: { y: 0.6 } });
+          startLiveAgeClock();
+
+          setTimeout(() => {
+            initScrollReveal();
+            initSignatureCanvas();
+          }, 100);
+        }, 3800);
+      }
+    });
+
+    /* DIGITAL SIGNATURE CANVAS */
+    let canvas, ctx, isSigning = false;
+    function initSignatureCanvas() {
+      canvas = document.getElementById('sig-canvas');
+      if (!canvas) return;
+      ctx = canvas.getContext('2d');
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#111";
+      ctx.lineCap = "round";
+
+      function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top };
+      }
+
+      function startSign(e) { isSigning = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }
+      function moveSign(e) { if (!isSigning) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); }
+      function stopSign() { isSigning = false; }
+
+      canvas.addEventListener('mousedown', startSign);
+      canvas.addEventListener('mousemove', moveSign);
+      window.addEventListener('mouseup', stopSign);
+
+      canvas.addEventListener('touchstart', startSign);
+      canvas.addEventListener('touchmove', moveSign);
+      canvas.addEventListener('touchend', stopSign);
+    }
+
+    function clearSignature() {
+      if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function approveContract() {
+      confetti({ particleCount: 100, spread: 70 });
+      alert("📜 Contract Approved & Sealed!");
+    }
+
+    /* CAKE CUTTING ANIMATION */
+    let isCakeCut = false;
+    function cutCake() {
+      if (!isCakeCut) {
+        document.getElementById('cake-box').classList.add('cut');
+        document.getElementById('cut-text-btn').innerText = "Enjoy the Slice! 🎉";
+        confetti({ particleCount: 100, spread: 70, origin: { y: 0.7 } });
+        playBeepSound('fanfare');
+        isCakeCut = true;
+      }
+    }
+
+    /* TRUTH OR DARE WHEEL LOGIC */
+    const wheelTasks = [
+      "Say 3 embarrassing facts about yourself 😳",
+      "Treat me to ice-cream after we met! 🍗",
+      "Show your most embarrassing photo 📸",
+      "Sing a song in a funny voice 🎤",
+      "Do 10 Pushups right now 🏋️",
+      "Enjoy this website 🖊️"
+    ];
+    const wheelCanvas = document.getElementById('wheel-canvas');
+    const wheelCtx = wheelCanvas.getContext('2d');
+    const colors = ['#E50914', '#222', '#B3B3B3', '#141414', '#E50914', '#333'];
+
+    function drawWheel() {
+      const numSegments = wheelTasks.length;
+      const anglePerSeg = (2 * Math.PI) / numSegments;
+      for (let i = 0; i < numSegments; i++) {
+        wheelCtx.beginPath();
+        wheelCtx.moveTo(140, 140);
+        wheelCtx.arc(140, 140, 140, i * anglePerSeg, (i + 1) * anglePerSeg);
+        wheelCtx.fillStyle = colors[i % colors.length];
+        wheelCtx.fill();
+        wheelCtx.save();
+        wheelCtx.translate(140, 140);
+        wheelCtx.rotate(i * anglePerSeg + anglePerSeg / 2);
+        wheelCtx.fillStyle = "#fff";
+        wheelCtx.font = "bold 12px sans-serif";
+        wheelCtx.fillText(`Task ${i + 1}`, 70, 5);
+        wheelCtx.restore();
+      }
+    }
+    drawWheel();
+
+    function spinWheel() {
+      const spinInterval = setInterval(() => {
+        playBeepSound('spin');
+      }, 150);
+
+      const totalRots = Math.floor(Math.random() * 5) + 5;
+      const randomSeg = Math.floor(Math.random() * wheelTasks.length);
+      const targetDeg = totalRots * 360 + randomSeg * 60;
+      
+      wheelCanvas.style.transition = "transform 4s cubic-bezier(0.15, 0.9, 0.25, 1)";
+      wheelCanvas.style.transform = `rotate(${targetDeg}deg)`;
+
+      setTimeout(() => {
+        clearInterval(spinInterval);
+        playBeepSound('fanfare');
+        document.getElementById('wheel-result-text').innerText = wheelTasks[randomSeg];
+        document.getElementById('wheel-modal').classList.add('active');
+        confetti({ particleCount: 80, spread: 60 });
+      }, 4000);
+    }
+
+    /* DOWNLOAD CERTIFICATE */
+    function downloadCertificate() {
+      html2canvas(document.getElementById('printable-cert')).then(c => {
+        const link = document.createElement('a');
+        link.download = 'Ayan_Certificate_Of_Being_Old.png';
+        link.href = c.toDataURL();
+        link.click();
+      });
+    }
+
+    /* GIFT SYSTEM LOGIC WITH FORMSPREE EMAIL */
+    const giftList = [
+      { id: 1, name: "Ice-Cream Treat 🍦" },
+      { id: 2, name: "Dua(Pray) 🤲" },
+      { id: 3, name: "This Website 🖥️" },
+      { id: 4, name: "Secret Mystery Box 🎁" },
+      { id: 5, name: "Perfume ⚱💨" },
+      { id: 6, name: "Stylish Brand Sunglasses 🕶️" },
+         ];
+    let selectedBoxNum = null;
+
+    function openPromiseModal(boxNum) {
+      selectedBoxNum = boxNum;
+      document.getElementById('promise-modal').classList.add('active');
+    }
+
+    function handlePromise(isPromised) {
+      document.getElementById('promise-modal').classList.remove('active');
+
+      // Send Treat Promise Status to Formspree
+      sendFormspreeData({
+        event: "Birthday Treat Promise",
+        promised: isPromised ? "YES! Promised a Treat 🍔" : "NO! Refused Treat 🚫",
+        time: new Date().toLocaleString()
+      });
+
+      if (!isPromised) {
+        document.getElementById('gift-sec').classList.add('vanished');
+        setTimeout(() => {
+          document.getElementById('notice-container').innerHTML = `
+            <div style="padding:15px; background:#222; border:1px solid #ff4444; border-radius:8px; text-align:center;">
+              <h3 style="color:#ff4444;">🚫 Gift Option Locked!</h3>
+              <p style="font-size:0.85rem; color:#ccc;">You refused to give a treat, so the gifts vanished! 😜</p>
+            </div>`;
+        }, 400);
+      } else {
+        setTimeout(() => {
+          playBeepSound('fanfare');
+          const userChosenGift = giftList.find(g => g.id === selectedBoxNum);
+          document.getElementById('user-gift-title').innerText = userChosenGift.name;
+
+          // Send Selected Gift to Formspree Email
+          sendFormspreeData({
+            event: "Gift Selection",
+            chosen_box: `Box #${selectedBoxNum}`,
+            gift_name: userChosenGift.name,
+            time: new Date().toLocaleString()
+          });
+
+          let listHtml = '';
+          giftList.forEach(item => {
+            const isChosen = item.id === selectedBoxNum;
+            listHtml += `<div style="padding:6px; margin-bottom:4px; border-radius:4px; background:${isChosen ? 'var(--ayanflix-red)' : '#222'}; color:${isChosen ? '#fff' : '#aaa'}; display:flex; justify-content:space-between;">
+                <span>Box #${item.id}: ${item.name}</span>
+                <span>${isChosen ? '★ Your Choice' : 'Locked'}</span>
+              </div>`;
+          });
+          document.getElementById('all-gifts-container').innerHTML = listHtml;
+          document.getElementById('reveal-modal').classList.add('active');
+          confetti({ particleCount: 150, spread: 100 });
+        }, 300);
+      }
+    }
+
+    function confirmAndVanishGiftSection() {
+      document.getElementById('reveal-modal').classList.remove('active');
+      document.getElementById('gift-sec').classList.add('vanished');
+    }
+
+    /* GAME LOGIC */
+    const gameItems = ['🎂', '🎁', '🎉', '✨', '🎈', '🍰', '⭐'];
+    let score = 0; let gameInterval = null; let isGameRunning = false;
+
+    function startGame() {
+      score = 0; isGameRunning = true;
+      document.getElementById('game-score').innerText = `Score: 0 / 19`;
+      document.getElementById('game-start-overlay').style.display = 'none';
+      document.getElementById('game-container').querySelectorAll('.falling-item').forEach(el => el.remove());
+      gameInterval = setInterval(spawnFallingItem, 650);
+    }
+
+    function spawnFallingItem() {
+      if (!isGameRunning) return;
+      const container = document.getElementById('game-container');
+      const item = document.createElement('div');
+      item.classList.add('falling-item');
+      item.innerText = gameItems[Math.floor(Math.random() * gameItems.length)];
+      item.style.left = `${Math.floor(Math.random() * (container.clientWidth - 50)) + 10}px`;
+      item.style.top = `-40px`;
+
+      item.addEventListener('pointerdown', function(e) {
+        if (!isGameRunning || item.classList.contains('caught')) return;
+        playBeepSound('spin');
+        createPopEffect(e.clientX, e.clientY);
+
+        item.classList.add('caught');
+        score++;
+        document.getElementById('game-score').innerText = `Score: ${score} / 19`;
+        
+        setTimeout(() => item.remove(), 100);
+        if (score >= 19) winGame();
+      });
+
+      container.appendChild(item);
+      let currentTop = -40; const speed = Math.random() * 2 + 2;
+      const fallAnimation = setInterval(() => {
+        if (!isGameRunning) return clearInterval(fallAnimation);
+        currentTop += speed; item.style.top = `${currentTop}px`;
+        if (currentTop > container.clientHeight) { clearInterval(fallAnimation); if (item.parentNode) item.remove(); }
+      }, 20);
+    }
+
+    function createPopEffect(x, y) {
+      const container = document.getElementById('game-container');
+      const rect = container.getBoundingClientRect();
+      const pop = document.createElement('div');
+      pop.className = 'pop-effect';
+      pop.innerText = '+1 ✨';
+      pop.style.left = `${x - rect.left}px`;
+      pop.style.top = `${y - rect.top}px`;
+      container.appendChild(pop);
+      setTimeout(() => pop.remove(), 500);
+    }
+
+    function winGame() {
+      isGameRunning = false; clearInterval(gameInterval);
+      playBeepSound('fanfare');
+      document.getElementById('game-sec').classList.add('vanished');
+      setTimeout(() => {
+        document.getElementById('game-win-container').innerHTML = `
+          <div style="padding:20px; background:var(--ayanflix-card-bg); border:1px solid var(--ayanflix-red); border-radius:8px; text-align:center; margin-top:20px;">
+            <i class="fa-solid fa-trophy" style="font-size:3rem; color:#d4af37; margin-bottom:10px;"></i>
+            <h3 style="font-family:var(--font-display); font-size:1.8rem;">CONGRATULATIONS AYAN! 🏆</h3>
+            <p style="color:var(--ayanflix-light-gray);">You completed Season 19 Mission with ultimate style!</p>
+          </div>`;
+        confetti({ particleCount: 250, spread: 120 });
+      }, 500);
+    }
+
+    /* ENVELOPE & LETTER MODAL */
+    function toggleEnvelope() { openLetterModal(); }
+    function openLetterModal() {
+      document.getElementById('letter-modal').classList.add('active');
+      confetti({ particleCount: 80, spread: 60 });
+    }
+    function closeLetterModal() { document.getElementById('letter-modal').classList.remove('active'); }
+
+    /* AGE CLOCK */
+    const birthTime = new Date('2007-08-01T00:00:00');
+    function updateAgeClock() {
+      const diff = new Date() - birthTime;
+      document.getElementById('age-days').innerText = String(Math.floor(diff / (1000 * 60 * 60 * 24))).padStart(4, '0');
+      document.getElementById('age-hours').innerText = String(Math.floor((diff / (1000 * 60 * 60)) % 24)).padStart(2, '0');
+      document.getElementById('age-minutes').innerText = String(Math.floor((diff / (1000 * 60)) % 60)).padStart(2, '0');
+      document.getElementById('age-seconds').innerText = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+    }
+    function startLiveAgeClock() { setInterval(updateAgeClock, 1000); updateAgeClock(); }
+  </script>
+</body>
+</html>
